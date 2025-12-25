@@ -7,6 +7,7 @@ import LoadingSpinner from '../Components/ui/Loading.jsx'; // Your reusable spin
 function CourseCard({ data }) {
   const navigate = useNavigate();
   const { role } = useSelector((state) => state.auth);
+  
 
   // Get the delete mutation from your existing hook
   const { mutate: deleteCourse, isPending: isDeleting } = useDeleteCourse();
@@ -29,12 +30,15 @@ function CourseCard({ data }) {
       {/* Card content - clickable to course details */}
       <div
         onClick={() => navigate('/course/description/', { state: { ...data } })}
-        className="overflow-hidden"
+        className="overflow-hidden rounded-t-lg"
       >
         <img
+
           src={data?.thumbnail?.secure_url || '/placeholder-course.jpg'}
           alt={data?.title || 'Course thumbnail'}
-          className="h-48 w-full object-cover rounded-t-lg group-hover:scale-110 transition-transform duration-500 ease-in-out"
+          className="h-48 w-full object-cover transition-transform duration-500 ease-in-out group-hover:scale-105" // scale-105 instead of 110 for less overflow
+          loading='lazy'
+          
         />
 
         <div className="p-4 space-y-3">
@@ -48,7 +52,7 @@ function CourseCard({ data }) {
             <span className="text-yellow-500 font-bold">Category:</span> {data?.category}
           </p>
           <p className="font-medium">
-            <span className="text-yellow-500 font-bold">Lectures:</span> {data?.numberoflectures || 0}
+            <span className="text-yellow-500 font-bold">Lectures:</span> {data?.numberOfLectures || 0}
           </p>
           <p className="font-medium">
             <span className="text-yellow-500 font-bold">Instructor:</span> {data?.createdBy}
