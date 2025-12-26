@@ -8,7 +8,7 @@ const isLoggedIn = async (req ,res, next) =>{
 
 
    
-    console.log("token",token)
+    // console.log("token",token)
     if(!token){
        
         return next(new AppError('Unauthenticated please login',400))
@@ -18,7 +18,7 @@ const isLoggedIn = async (req ,res, next) =>{
 const userDetails =  await jwt.verify(token,process.env.JWT_SECRET)
 console.log(userDetails)
 req.user = userDetails;
-console.log("userdetails",req.user)
+// console.log("userdetails",req.user)
 next()
 }
 

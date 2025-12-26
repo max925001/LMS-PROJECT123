@@ -1,28 +1,31 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import axiosInstance from '../../Helpers/axiosinstance'; // Adjust path if needed
+import { useSelector } from 'react-redux';
 
 // Query Key Constants (for consistency and easy invalidation)
 const COURSE_QUERY_KEY = ['courses'];
 
 // Fetch all courses
 export const useGetAllCourses = () => {
+  const  userId  = useSelector((state) => state.auth.data._id); // Assume auth state has userId (or use email/role if no ID)
+
   return useQuery({
-    queryKey: COURSE_QUERY_KEY,
+    queryKey: ['courses', userId || 'guest'], // ← Key changes with userId → separate cache per user
     queryFn: async () => {
       try {
         const response = await axiosInstance.get('/course');
-        return response.data.courses; // Match your original return
+        return response.data.courses;
       } catch (error) {
         toast.error(error?.response?.data?.message || 'Failed to get courses');
-        throw error; // Let React Query handle error state
+        throw error;
       }
     },
+    enabled: !!userId, // Optional: only fetch if logged in (adjust if guests need data)
+    staleTime: 5 * 60 * 1000, // 5 min cache per user
     onSuccess: () => toast.success('Courses loaded successfully'),
-    onError: () => {}, // Toast handled in queryFn
   });
 };
-
 // Create new course (mutation)
 export const useCreateNewCourse = () => {
   const queryClient = useQueryClient();
@@ -61,5 +64,46 @@ export const useDeleteCourse = () => {
       queryClient.invalidateQueries(COURSE_QUERY_KEY); // Auto-refetch courses
     },
     onError: (error) => toast.error(error?.response?.data?.message || 'Failed to delete course'),
+  });
+};
+
+
+// Enroll in a course (mutation)
+export const useEnrollCourse = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (courseId) => {
+      const response = await axiosInstance.post(`/course/enroll/${courseId}`);
+      return response.data;
+    },
+
+    onMutate: async (courseId) => {
+      // Optimistic update: cancel ongoing queries
+      await queryClient.cancelQueries({ queryKey: COURSE_QUERY_KEY });
+
+      // Snapshot previous value
+      const previousCourses = queryClient.getQueryData(COURSE_QUERY_KEY);
+
+      // Optimistically remove the course from the list
+      queryClient.setQueryData(COURSE_QUERY_KEY, (old = []) =>
+        old.filter((course) => course._id !== courseId)
+      );
+
+      // Return context for rollback on error
+      return { previousCourses };
+    },
+
+    onSuccess: () => {
+      toast.success('Successfully enrolled in the course!');
+      // Real refetch (just in case)
+      queryClient.invalidateQueries(COURSE_QUERY_KEY);
+    },
+
+    onError: (error, courseId, context) => {
+      toast.error(error?.response?.data?.message || 'Failed to enroll');
+      // Rollback optimistic update
+      queryClient.setQueryData(COURSE_QUERY_KEY, context.previousCourses);
+    },
   });
 };

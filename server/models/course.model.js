@@ -5,7 +5,7 @@ const courseSchema = new Schema({
    title:{
     type:String,
     required: [true,'Title is required'],
-    minLength:[8,'Title must be atleast 8 characters'],
+    minLength:[2,'Title must be atleast 8 characters'],
     maxLength:[60,'Title should be less than 60 character'],
     trim:true
     
@@ -13,7 +13,7 @@ const courseSchema = new Schema({
    description:{
     type:String,
     required: [true,'Description is required'],
-    minLength:[8,'Title must be atleast 8 characters'],
+    minLength:[2,'Title must be atleast 8 characters'],
     maxLength:[160,'Description should be less than 160 character'],
     trim:true
    },

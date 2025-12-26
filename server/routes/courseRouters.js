@@ -1,10 +1,10 @@
 import {Router} from 'express'
-import { addLectureToCourseById, createCourse, getAllCourses, getLecturesByCourseId, removeCourse, removeLectureFromCourse, updateCourse } from '../controllers/courseController.js'
+import { addLectureToCourseById, createCourse, enrolledCourseByUser, getAllCourses, getLecturesByCourseId, removeCourse, removeLectureFromCourse, updateCourse } from '../controllers/courseController.js'
 import { authorizedRoles, isLoggedIn } from '../middleware/auth.middleware.js'
 import upload from '../middleware/multer.middleware.js'
 const router = new Router()
 
-router.route('/').get(getAllCourses)
+router.route('/').get(isLoggedIn,getAllCourses)
 .post(
     isLoggedIn,
     authorizedRoles('ADMIN'),
@@ -30,7 +30,7 @@ router.route('/:id').get( isLoggedIn,getLecturesByCourseId)
     addLectureToCourseById
 )
 
-
+router.route("/enroll/:courseId").post(isLoggedIn,enrolledCourseByUser)
 
 
 export default router

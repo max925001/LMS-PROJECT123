@@ -54,7 +54,32 @@ role:{
     enum:['USER' ,'ADMIN'],
     default: 'USER'
 },
-
+enrolledCourses: {
+  type: [
+    {
+      course: {
+        type: Schema.Types.ObjectId,
+        ref: 'Course',
+        required: true,
+      },
+      enrolledAt: {
+        type: Date,
+        default: Date.now,
+      },
+      progress: {
+        type: Number,
+        default: 0,
+        min: 0,
+        max: 100,
+      },
+      lastWatchedLecture: {
+        type: Schema.Types.ObjectId,
+        ref: 'Course.lectures',
+      },
+    },
+  ],
+  select: false, // ✅ correct place
+},
 forgotPasswordToken: String,
 forgotPasswordExpiry:Date
 

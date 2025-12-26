@@ -7,6 +7,7 @@ function CourseDes() {
   const navigate = useNavigate();
   const { state } = useLocation();
   const { role } = useSelector((state) => state.auth);
+  
 
   useEffect(() => {
     if (!state) navigate("/courses");

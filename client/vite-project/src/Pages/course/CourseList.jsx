@@ -1,12 +1,31 @@
-// CourseList.jsx
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import { useGetAllCourses } from '../../api/courses/courseQueries';
 import HomeLayout from '../../Layouts/HomeLayout';
 import CourseCard from '../../Components/CourseCard';
-import LoadingSpinner from '../../Components/ui/Loading.jsx'; // ← Import here
+import LoadingSpinner from '../../Components/ui/Loading.jsx';
+import toast from 'react-hot-toast';
 
 function CourseList() {
-  const { data: courseData, isLoading, isError, error } = useGetAllCourses();
+  const navigate = useNavigate();
+  const { isLoggedIn } = useSelector((state) => state.auth);
+  const { data: courseData, isLoading, isError, error } = useGetAllCourses({enabled: isLoggedIn,});
+
+  // Optional: If you want to force login (your choice)
+  useEffect(() => {
+   if (!isLoggedIn) {
+    toast('Please login to enroll in courses', {
+      icon: 'ℹ️',              // optional info emoji/icon
+      duration: 4000,
+      style: {
+        background: '#1e40af', // blue background for info feel
+        color: '#fff',
+      },
+    });
+    navigate('/login'); // Uncomment to force redirect
+  }
+  }, [isLoggedIn, navigate]);
 
   return (
     <HomeLayout>
@@ -18,10 +37,7 @@ function CourseList() {
 
         {isLoading && (
           <div className="flex-grow flex items-center justify-center">
-            <LoadingSpinner 
-              size="large" 
-              message="Loading amazing courses..." 
-            />
+            <LoadingSpinner size="large" message="Loading amazing courses..." />
           </div>
         )}
 
