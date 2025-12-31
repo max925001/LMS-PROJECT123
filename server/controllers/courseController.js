@@ -9,6 +9,7 @@ import fs from 'fs/promises'
 
 const getAllCourses = async (req, res, next) => {
   try {
+    
     const userId = req.user?.id; // from your auth middleware
 
     let query = {};
@@ -379,6 +380,7 @@ await cloudinary.v2.uploader.destroy(
 
 const enrolledCourseByUser = async (req, res, next) => {
   try {
+   
     const { courseId } = req.params;
     const userId = req.user.id;
 
@@ -432,6 +434,41 @@ const enrolledCourseByUser = async (req, res, next) => {
   }
 };
 
+
+const getEnrolledCourseOfUser = async (req, res, next) => {
+  try {
+    const userId = req.user.id;
+
+    // 1️⃣ Validate ObjectId
+    if (!mongoose.Types.ObjectId.isValid(userId)) {
+      return next(new AppError('Invalid user ID', 400));
+    }
+
+    // 2️⃣ Find user + explicitly include enrolledCourses + populate course
+    const user = await User.findById(userId)
+      .select('+enrolledCourses')
+      .populate({
+        path: 'enrolledCourses.course',
+        select: 'title description category thumbnail createdBy numberOfLectures'
+      });
+
+    // 3️⃣ User existence check
+    if (!user) {
+      return next(new AppError('User not found', 404));
+    }
+
+    // 4️⃣ Return enrolled courses
+    return res.status(200).json({
+      success: true,
+      count: user.enrolledCourses.length,
+      enrolledCourses: user.enrolledCourses
+    });
+
+  } catch (error) {
+    return next(new AppError(error.message, 500));
+  }
+};
+
 export{getAllCourses,
     getLecturesByCourseId
 
@@ -440,6 +477,7 @@ export{getAllCourses,
 ,removeCourse,
 addLectureToCourseById
 ,removeLectureFromCourse,
-enrolledCourseByUser
+enrolledCourseByUser,
+getEnrolledCourseOfUser
 
 }

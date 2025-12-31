@@ -18,6 +18,7 @@ import Profile from './Pages/User/Profile'
 import EditProfile from './Pages/User/EditProfile'
 import DisplayLecture from './Pages/Dashboard/DisplayLecture'
 import AddLecture from './Pages/Dashboard/AddLecture'
+import EnrolledCourse  from './Pages/course/EnrolledCourse'
 
 function App() {
   
@@ -34,6 +35,7 @@ function App() {
 <Route path='/signup' element={<Signup/>}/>
 <Route  path='/login' element={<Login/>}/>
 
+
 <Route path='/courses' element={<CourseList/>}/>
 <Route path='/contact' element={<Contact/>}/>
 <Route path='/course/description' element={<CourseDes/>}/>
@@ -44,6 +46,7 @@ function App() {
 
 </Route>
 <Route element={<RequiredAuth allowedRoles={["ADMIN" ,"USER"]}/>}>
+<Route path='/courses/enrolledCourse' element={<EnrolledCourse/>}/>
 <Route path='/user/profile' element={<Profile/>}/>
 <Route path='/user/editprofile' element={<EditProfile/>}/>
 

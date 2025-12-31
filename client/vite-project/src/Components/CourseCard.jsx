@@ -5,7 +5,8 @@ import { useDeleteCourse, useEnrollCourse } from '../api/courses/courseQueries';
 import LoadingSpinner from '../Components/ui/Loading.jsx';
 import toast from 'react-hot-toast';
 
-function CourseCard({ data }) {
+function CourseCard({ data ,showEnrollButton = true}) {
+ 
   const navigate = useNavigate();
   const { role, isLoggedIn } = useSelector((state) => state.auth);
 
@@ -62,7 +63,8 @@ function CourseCard({ data }) {
       {/* Buttons Section - Fixed at bottom, no overflow */}
       <div className="p-4 border-t border-zinc-700 mt-auto flex flex-col gap-3">
         {/* Enroll Button - Always visible */}
-        <button
+       {showEnrollButton && (
+         <button
           onClick={handleEnroll}
           disabled={isEnrolling}
           className={`w-full py-2.5 px-4 rounded-lg font-semibold text-sm transition-all flex items-center justify-center gap-2 ${
@@ -80,6 +82,7 @@ function CourseCard({ data }) {
             'Enroll Now'
           )}
         </button>
+       )}
 
         {/* Delete Button - Only for ADMIN */}
         {isAdmin && (

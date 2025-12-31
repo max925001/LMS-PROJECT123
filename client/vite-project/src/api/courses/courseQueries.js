@@ -98,6 +98,7 @@ export const useEnrollCourse = () => {
       toast.success('Successfully enrolled in the course!');
       // Real refetch (just in case)
       queryClient.invalidateQueries(COURSE_QUERY_KEY);
+      queryClient.invalidateQueries(['enrolledCourses']);
     },
 
     onError: (error, courseId, context) => {
@@ -105,5 +106,24 @@ export const useEnrollCourse = () => {
       // Rollback optimistic update
       queryClient.setQueryData(COURSE_QUERY_KEY, context.previousCourses);
     },
+  });
+};
+
+
+// Fetch user's enrolled courses
+export const useGetEnrolledCourses = () => {
+  return useQuery({
+    queryKey: ['enrolledCourses'],
+    queryFn: async () => {
+      try {
+        const response = await axiosInstance.get('course/getenrollcourse'); // Your backend endpoint
+        return response.data.enrolledCourses ||[] ;
+      } catch (error) {
+        toast.error(error?.response?.data?.message || 'Failed to load enrolled courses');
+        throw error;
+      }
+    },
+    enabled: true, // Runs when component mounts (user must be logged in via auth)
+    staleTime: 5 * 60 * 1000,
   });
 };

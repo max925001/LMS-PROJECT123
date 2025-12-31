@@ -84,6 +84,7 @@ isLoggedIn && role == 'ADMIN' && (
       <li><Link to={"/courses"}>All Course</Link></li>
       <li><Link to={"/contact"}>Contact</Link></li>
       <li><Link to={"/about"}>About Us</Link></li>
+      <li><Link to={"/courses/enrolledCourse"}>Enrolled Courses</Link></li>
       
       
      
